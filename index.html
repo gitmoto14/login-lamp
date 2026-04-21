@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lamp</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@400;500;600&display=swap"
+    rel="stylesheet"
+  >
+
+  <style>
+    :root {
+      --bg-1: #121217;
+      --bg-2: #1a1d24;
+      --text: #f5f7fb;
+      --muted: #a7adb8;
+      --card-bg: rgba(255, 255, 255, 0.08);
+      --card-border: rgba(255, 255, 255, 0.12);
+      --input-bg: rgba(255, 255, 255, 0.08);
+      --input-border: rgba(255, 255, 255, 0.08);
+      --input-focus: rgba(241, 215, 123, 0.45);
+      --gold-1: #b88f2f;
+      --gold-2: #f7e08a;
+      --gold-3: #c79b3f;
+      --danger: #ff7b7b;
+      --success: #7de2a7;
+      --lamp-glow-main: rgba(255, 228, 138, 0.42);
+      --lamp-glow-soft: rgba(255, 228, 138, 0.16);
+      --shadow: 0 20px 60px rgba(0, 0, 0, 0.42);
+      --radius-xl: 28px;
+      --radius-lg: 18px;
+      --radius-md: 14px;
+      --transition: 0.45s ease;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      font-family: "Inter", sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 40% 35%, rgba(255, 223, 114, 0) 0%, rgba(255, 223, 114, 0) 30%, rgba(255, 223, 114, 0) 100%),
+        linear-gradient(180deg, var(--bg-1) 0%, #151821 100%);
+      transition: background 0.6s ease;
+      overflow-x: hidden;
+    }
+
+    body[data-on="true"] {
+      background:
+        radial-gradient(circle at 35% 36%, rgba(255, 223, 114, 0.15) 0%, rgba(255, 223, 114, 0.06) 28%, rgba(255, 223, 114, 0) 58%),
+        linear-gradient(180deg, #1d2026 0%, #171a20 100%);
+    }
+
+    .page {
+      min-height: 100vh;
+      width: min(1180px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 42px 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .title-wrap {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 26px;
+    }
+
+    .title {
+      font-family: "Poppins", sans-serif;
+      font-size: clamp(34px, 5vw, 58px);
+      font-weight: 500;
+      font-style: italic;
+      letter-spacing: 0.4px;
+      color: #f5f5f5;
+      text-shadow: 0 10px 30px rgba(0, 0, 0, 0.18);
+    }
+
+    .hero {
+      position: relative;
+      min-height: 500px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 54px;
+      padding: 48px;
+      border-radius: 30px;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 38% 38%, rgba(255, 223, 114, 0.08), transparent 35%),
+        linear-gradient(180deg, #1b1c22 0%, #14161b 100%);
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,0.03);
+    }
+
+    .ambient-glow {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0;
+      transition: var(--transition);
+      background:
+        radial-gradient(circle at 31% 45%, rgba(255, 228, 138, 0.34) 0%, rgba(255, 228, 138, 0.12) 22%, rgba(255, 228, 138, 0) 58%);
+    }
+
+    body[data-on="true"] .ambient-glow {
+      opacity: 1;
+    }
+
+    .lamp-zone {
+      position: relative;
+      width: 320px;
+      min-height: 300px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .lamp-glow {
+      position: absolute;
+      width: 260px;
+      height: 260px;
+      border-radius: 50%;
+      background: radial-gradient(circle, var(--lamp-glow-main) 0%, var(--lamp-glow-soft) 34%, rgba(255, 255, 255, 0) 72%);
+      filter: blur(14px);
+      transform: translate(-8px, -6px) scale(0.72);
+      opacity: 0;
+      transition: var(--transition);
+      pointer-events: none;
+    }
+
+    body[data-on="true"] .lamp-glow {
+      opacity: 1;
+      transform: translate(-8px, -6px) scale(1);
+    }
+
+    .mosquito {
+      position: absolute;
+      top: 40px;
+      left: -80px;
+      width: 26px;
+      height: 26px;
+      pointer-events: none;
+      opacity: 0;
+      z-index: 5;
+      transform: translate(0, 0) scale(0.9) rotate(0deg);
+    }
+
+    .mosquito .body {
+      position: absolute;
+      left: 10px;
+      top: 10px;
+      width: 10px;
+      height: 4px;
+      background: #1a1a1a;
+      border-radius: 999px;
+      box-shadow: 0 0 6px rgba(255, 230, 140, 0.15);
+    }
+
+    .mosquito .body::before {
+      content: "";
+      position: absolute;
+      right: -4px;
+      top: 1px;
+      width: 4px;
+      height: 2px;
+      background: #1a1a1a;
+      border-radius: 999px;
+    }
+
+    .mosquito .body::after {
+      content: "";
+      position: absolute;
+      left: -3px;
+      top: 1px;
+      width: 3px;
+      height: 2px;
+      background: #1a1a1a;
+      border-radius: 999px;
+    }
+
+    .mosquito .wing {
+      position: absolute;
+      width: 8px;
+      height: 4px;
+      background: rgba(230, 230, 230, 0.65);
+      border-radius: 999px;
+      transform-origin: center right;
+      filter: blur(0.3px);
+    }
+
+    .mosquito .wing.left {
+      left: 7px;
+      top: 7px;
+      transform: rotate(-25deg);
+      animation: wingLeft 0.06s linear infinite;
+    }
+
+    .mosquito .wing.right {
+      left: 7px;
+      top: 13px;
+      transform: rotate(25deg);
+      animation: wingRight 0.06s linear infinite;
+    }
+
+    @keyframes wingLeft {
+      0% { transform: rotate(-35deg) scaleX(1); }
+      50% { transform: rotate(10deg) scaleX(0.85); }
+      100% { transform: rotate(-35deg) scaleX(1); }
+    }
+
+    @keyframes wingRight {
+      0% { transform: rotate(35deg) scaleX(1); }
+      50% { transform: rotate(-10deg) scaleX(0.85); }
+      100% { transform: rotate(35deg) scaleX(1); }
+    }
+
+    .lamp {
+      position: relative;
+      width: 190px;
+      height: 230px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .lamp-shade {
+      position: absolute;
+      top: 8px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 156px;
+      height: 66px;
+      background: #fbfaf5;
+      border-radius: 100px 100px 28px 28px;
+      transition: var(--transition);
+      z-index: 3;
+    }
+
+    body[data-on="true"] .lamp-shade {
+      box-shadow:
+        0 0 24px rgba(255, 252, 227, 0.5),
+        0 0 72px rgba(255, 231, 132, 0.22);
+    }
+
+    .lamp-neck {
+      position: absolute;
+      top: 72px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 16px;
+      height: 108px;
+      border-radius: 12px;
+      background: linear-gradient(180deg, #f5f4ef 0%, #d9d6cc 100%);
+      z-index: 2;
+    }
+
+    .lamp-base {
+      position: absolute;
+      bottom: 26px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 90px;
+      height: 16px;
+      border-radius: 20px;
+      background: linear-gradient(180deg, #f4f4ed 0%, #d6d2c8 100%);
+      z-index: 2;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+    }
+
+    .cord {
+      position: absolute;
+      top: 64px;
+      right: 28px;
+      width: 2px;
+      height: 82px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.7));
+      transform-origin: top center;
+      transition: transform 0.18s ease;
+      z-index: 1;
+    }
+
+    .cord-ball {
+      position: absolute;
+      left: 50%;
+      bottom: -10px;
+      transform: translateX(-50%);
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: linear-gradient(180deg, #f2cd96 0%, #d19f6d 100%);
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.28);
+      cursor: pointer;
+    }
+
+    .lamp-note {
+      position: absolute;
+      bottom: -18px;
+      left: 50%;
+      transform: translateX(-50%);
+      color: rgba(255, 255, 255, 0.55);
+      font-size: 13px;
+      white-space: nowrap;
+    }
+
+    .login-card {
+      position: relative;
+      width: min(100%, 390px);
+      padding: 32px 28px 24px;
+      border-radius: var(--radius-xl);
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      box-shadow: var(--shadow);
+      opacity: 0.45;
+      transform: translateY(16px) scale(0.985);
+      transition: var(--transition);
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    body[data-on="true"] .login-card {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      pointer-events: auto;
+    }
+
+    .login-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.02));
+    }
+
+    .login-content {
+      position: relative;
+      z-index: 1;
+    }
+
+    .login-title {
+      text-align: center;
+      font-size: 34px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .login-subtitle {
+      text-align: center;
+      color: var(--muted);
+      font-size: 14px;
+      margin-bottom: 24px;
+    }
+
+    .field {
+      margin-bottom: 15px;
+    }
+
+    .field label {
+      display: block;
+      margin-bottom: 8px;
+      font-size: 13px;
+      font-weight: 500;
+      color: rgba(255, 255, 255, 0.78);
+    }
+
+    .field input {
+      width: 100%;
+      height: 48px;
+      border: 1px solid var(--input-border);
+      outline: none;
+      border-radius: var(--radius-md);
+      background: var(--input-bg);
+      color: #fff;
+      padding: 0 14px;
+      font-size: 15px;
+      transition: 0.25s ease;
+    }
+
+    .field input::placeholder {
+      color: rgba(255, 255, 255, 0.4);
+    }
+
+    .field input:focus {
+      border-color: var(--input-focus);
+      box-shadow: 0 0 0 4px rgba(241, 215, 123, 0.08);
+      background: rgba(255, 255, 255, 0.11);
+    }
+
+    .options {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin: 8px 0 18px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .remember {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+    }
+
+    .remember input {
+      accent-color: #d5b35a;
+    }
+
+    .forgot-link {
+      color: #e8d48b;
+      text-decoration: none;
+    }
+
+    .forgot-link:hover {
+      text-decoration: underline;
+    }
+
+    .message {
+      min-height: 20px;
+      font-size: 13px;
+      margin-bottom: 14px;
+      color: var(--danger);
+    }
+
+    .message.success {
+      color: var(--success);
+    }
+
+    .sign-btn {
+      width: 100%;
+      height: 50px;
+      border: none;
+      border-radius: 14px;
+      cursor: pointer;
+      font-size: 16px;
+      font-weight: 700;
+      color: #2d2312;
+      background: linear-gradient(135deg, var(--gold-1) 0%, var(--gold-2) 45%, var(--gold-3) 100%);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.55),
+        0 10px 30px rgba(214, 176, 78, 0.28);
+      transition: transform 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+    }
+
+    .sign-btn:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.55),
+        0 14px 34px rgba(214, 176, 78, 0.35);
+    }
+
+    .sign-btn:disabled {
+      cursor: not-allowed;
+      opacity: 0.78;
+    }
+
+    .footer-note {
+      margin-top: 14px;
+      text-align: center;
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.5);
+    }
+
+    @media (max-width: 920px) {
+      .hero {
+        flex-direction: column;
+        gap: 30px;
+        padding: 34px 22px;
+        min-height: auto;
+      }
+
+      .lamp-zone {
+        width: 100%;
+      }
+
+      .login-card {
+        width: min(100%, 430px);
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page {
+        width: min(100% - 18px, 100%);
+        padding: 24px 0;
+      }
+
+      .hero {
+        border-radius: 24px;
+      }
+
+      .title {
+        font-size: 34px;
+      }
+
+      .login-title {
+        font-size: 28px;
+      }
+
+      .options {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+    }
+  </style>
+</head>
+
+<body data-on="false">
+  <main class="page">
+    <div class="title-wrap">
+      <h1 class="title">Lamp</h1>
+    </div>
+
+    <section class="hero">
+      <div class="ambient-glow"></div>
+
+      <div class="lamp-zone">
+        <div class="lamp-glow"></div>
+
+        <div class="mosquito" id="mosquito">
+          <span class="wing left"></span>
+          <span class="wing right"></span>
+          <span class="body"></span>
+        </div>
+
+        <div class="lamp" id="lamp">
+          <div class="lamp-shade"></div>
+          <div class="lamp-neck"></div>
+          <div class="lamp-base"></div>
+
+          <div class="cord" id="cord">
+            <div class="cord-ball" id="cordBall" title="Включить / выключить"></div>
+          </div>
+        </div>
+
+        <div class="lamp-note">Потяни за шнурок</div>
+      </div>
+
+      <div class="login-card" id="loginCard">
+        <div class="login-content">
+          <h2 class="login-title">Welcome</h2>
+          <p class="login-subtitle">Включи свет и войди в систему</p>
+
+          <form id="loginForm">
+            <div class="field">
+              <label for="username">Логин</label>
+              <input id="username" name="username" type="text" placeholder="Введите логин" autocomplete="username" required />
+            </div>
+
+            <div class="field">
+              <label for="password">Пароль</label>
+              <input id="password" name="password" type="password" placeholder="Введите пароль" autocomplete="current-password" required />
+            </div>
+
+            <div class="options">
+              <label class="remember">
+                <input type="checkbox" id="rememberMe" />
+                <span>Запомнить меня</span>
+              </label>
+
+              <a href="#" class="forgot-link">Забыли пароль?</a>
+            </div>
+
+            <div class="message" id="message"></div>
+
+            <button type="submit" class="sign-btn" id="submitBtn">
+              Sign In
+            </button>
+          </form>
+
+          <div class="footer-note">Frontend-шаблон готов для интеграции с backend</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <audio id="mosquitoSound" src="./aidahar.m4a" preload="auto" loop></audio>
+
+  <script>
+    let isOn = false;
+
+    const body = document.body;
+    const cordBall = document.getElementById("cordBall");
+    const cord = document.getElementById("cord");
+    const lamp = document.getElementById("lamp");
+    const mosquito = document.getElementById("mosquito");
+    const mosquitoSound = document.getElementById("mosquitoSound");
+
+    const loginForm = document.getElementById("loginForm");
+    const usernameInput = document.getElementById("username");
+    const passwordInput = document.getElementById("password");
+    const rememberMeInput = document.getElementById("rememberMe");
+    const submitBtn = document.getElementById("submitBtn");
+    const messageBox = document.getElementById("message");
+
+    let mosquitoHoverAnimation = null;
+    let mosquitoEnterTimeout = null;
+    let mosquitoHoverTimeout = null;
+    let soundFadeInterval = null;
+
+    function pullCordAnimation() {
+      cord.style.transform = "rotate(5deg) translateY(8px)";
+      setTimeout(() => {
+        cord.style.transform = "rotate(-2deg) translateY(2px)";
+      }, 90);
+      setTimeout(() => {
+        cord.style.transform = "rotate(0deg) translateY(0)";
+      }, 180);
+    }
+
+    function resetMosquito() {
+      mosquito.getAnimations().forEach(animation => animation.cancel());
+      mosquito.style.opacity = "0";
+      mosquito.style.transform = "translate(0, 0) scale(0.9) rotate(0deg)";
+    }
+
+    function animateMosquitoIn() {
+      clearTimeout(mosquitoEnterTimeout);
+      clearTimeout(mosquitoHoverTimeout);
+
+      if (mosquitoHoverAnimation) {
+        mosquitoHoverAnimation.cancel();
+        mosquitoHoverAnimation = null;
+      }
+
+      resetMosquito();
+      mosquito.style.opacity = "1";
+
+      mosquito.animate(
+        [
+          { transform: "translate(-40px, 20px) scale(0.8) rotate(10deg)" },
+          { transform: "translate(40px, -10px) scale(0.95) rotate(25deg)", offset: 0.2 },
+          { transform: "translate(95px, 15px) scale(1) rotate(-10deg)", offset: 0.4 },
+          { transform: "translate(135px, -20px) scale(1) rotate(18deg)", offset: 0.6 },
+          { transform: "translate(115px, 28px) scale(1) rotate(-14deg)", offset: 0.75 },
+          { transform: "translate(150px, -4px) scale(1) rotate(12deg)", offset: 1 }
+        ],
+        {
+          duration: 1800,
+          easing: "ease-in-out",
+          fill: "forwards"
+        }
+      );
+
+      mosquitoHoverTimeout = setTimeout(() => {
+        if (!isOn) return;
+        hoverMosquitoNearLamp();
+      }, 1800);
+    }
+
+    function hoverMosquitoNearLamp() {
+      if (mosquitoHoverAnimation) {
+        mosquitoHoverAnimation.cancel();
+      }
+
+      mosquitoHoverAnimation = mosquito.animate(
+        [
+          { transform: "translate(150px, -4px) rotate(10deg)" },
+          { transform: "translate(132px, -24px) rotate(-8deg)" },
+          { transform: "translate(118px, 6px) rotate(14deg)" },
+          { transform: "translate(146px, 18px) rotate(-10deg)" },
+          { transform: "translate(150px, -4px) rotate(10deg)" }
+        ],
+        {
+          duration: 2200,
+          iterations: Infinity,
+          easing: "ease-in-out"
+        }
+      );
+    }
+
+    function hideMosquito() {
+      clearTimeout(mosquitoEnterTimeout);
+      clearTimeout(mosquitoHoverTimeout);
+
+      if (mosquitoHoverAnimation) {
+        mosquitoHoverAnimation.cancel();
+        mosquitoHoverAnimation = null;
+      }
+
+      mosquito.getAnimations().forEach(animation => animation.cancel());
+      mosquito.style.opacity = "1";
+
+      mosquito.animate(
+        [
+          { transform: "translate(150px, -4px) scale(1) rotate(10deg)", opacity: 1 },
+          { transform: "translate(230px, -70px) scale(0.8) rotate(35deg)", opacity: 0 }
+        ],
+        {
+          duration: 700,
+          easing: "ease-in",
+          fill: "forwards"
+        }
+      );
+
+      mosquitoEnterTimeout = setTimeout(() => {
+        resetMosquito();
+      }, 720);
+    }
+
+    function startBuzz() {
+      if (!mosquitoSound) return;
+
+      clearInterval(soundFadeInterval);
+      mosquitoSound.volume = 0.2;
+      mosquitoSound.currentTime = 0;
+
+      mosquitoSound.play().catch((error) => {
+        console.log("Не удалось запустить аудио:", error);
+      });
+    }
+
+    function stopBuzz() {
+      if (!mosquitoSound) return;
+
+      clearInterval(soundFadeInterval);
+
+      soundFadeInterval = setInterval(() => {
+        if (mosquitoSound.volume > 0.02) {
+          mosquitoSound.volume = Math.max(0, mosquitoSound.volume - 0.02);
+        } else {
+          mosquitoSound.pause();
+          mosquitoSound.currentTime = 0;
+          mosquitoSound.volume = 0.2;
+          clearInterval(soundFadeInterval);
+        }
+      }, 30);
+    }
+
+    function toggleLamp() {
+      isOn = !isOn;
+      body.setAttribute("data-on", String(isOn));
+      pullCordAnimation();
+
+      if (isOn) {
+        setTimeout(() => usernameInput.focus(), 220);
+        startBuzz();
+
+        mosquitoEnterTimeout = setTimeout(() => {
+          animateMosquitoIn();
+        }, 250);
+      } else {
+        messageBox.textContent = "";
+        hideMosquito();
+        stopBuzz();
+      }
+    }
+
+    function setMessage(text, type = "error") {
+      messageBox.textContent = text;
+      messageBox.className = "message" + (type === "success" ? " success" : "");
+    }
+
+    function setLoading(isLoading) {
+      submitBtn.disabled = isLoading;
+      submitBtn.textContent = isLoading ? "Signing in..." : "Sign In";
+    }
+
+    loginForm.addEventListener("submit", async function (event) {
+      event.preventDefault();
+
+      if (!isOn) {
+        setMessage("Сначала включи лампу.");
+        return;
+      }
+
+      const username = usernameInput.value.trim();
+      const password = passwordInput.value.trim();
+      const rememberMe = rememberMeInput.checked;
+
+      if (!username || !password) {
+        setMessage("Заполни логин и пароль.");
+        return;
+      }
+
+      setMessage("");
+      setLoading(true);
+
+      try {
+        const response = await fetch("/login", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            username: username,
+            password: password,
+            remember: rememberMe
+          })
+        });
+
+        if (!response.ok) {
+          let errorText = "Ошибка авторизации";
+
+          try {
+            const errorData = await response.json();
+            errorText = errorData.message || errorText;
+          } catch (_) {}
+
+          throw new Error(errorText);
+        }
+
+        const data = await response.json();
+
+        setMessage("Успешный вход. Перенаправление...", "success");
+
+        setTimeout(() => {
+          window.location.href = data.redirect_url || "/dashboard";
+        }, 900);
+
+      } catch (error) {
+        setMessage(error.message || "Не удалось выполнить вход.");
+      } finally {
+        setLoading(false);
+      }
+    });
+
+    cordBall.addEventListener("click", toggleLamp);
+    lamp.addEventListener("click", toggleLamp);
+  </script>
+</body>
+</html>
